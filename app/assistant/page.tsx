@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -27,6 +27,15 @@ const suggestions = [
 ];
 
 export default function AssistantPage() {
+    useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const incomingQuestion = params.get("q");
+
+    if (incomingQuestion) {
+      setQuestion(incomingQuestion);
+      window.history.replaceState({}, "", "/assistant");
+    }
+  }, []);
   const [messages, setMessages] = useState<Message[]>([]);
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
