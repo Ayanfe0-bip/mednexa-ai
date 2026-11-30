@@ -956,9 +956,353 @@ display: flex;
       .footer { margin-top: 27px; }
     }
 
-    @media(max-width:430px) {
+     @media(max-width:430px) {
       .hero-visual { display: none; }
       .hero-card { min-height: 0; }
       .metrics-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
       .tools-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-      .tool-card p { min-hei
+      .tool-card p { min-height: 48px; }
+      .metric-label { font-size: 10px; }
+      .topbar-right .icon-button { width: 36px; height: 36px; }
+    }
+  `}</style>
+
+  {mobileMenuOpen && (
+    <button
+      className="mobile-overlay"
+      onClick={() => setMobileMenuOpen(false)}
+      aria-label="Close navigation"
+    />
+  )}
+
+  <aside className={`sidebar ${mobileMenuOpen ? "mobile-open" : ""}`}>
+    <div className="sidebar-brand">
+      <div className="brand">
+        <div className="brand-mark">
+          <HeartPulse size={23} />
+        </div>
+        <div className="brand-name">
+          MedNexa <span>AI</span>
+        </div>
+      </div>
+    </div>
+
+    <div className="sidebar-label">WORKSPACE</div>
+
+    <nav className="navigation">
+      {navigation.map((item) => {
+        const Icon = item.icon;
+        return (
+          <button
+            key={item.label}
+            onClick={() => openSection(item.label)}
+            className={`nav-item ${activeNav === item.label ? "active" : ""}`}
+          >
+            <Icon size={18} />
+            <span>{item.label}</span>
+            {item.label === "AI Health Assistant" && (
+              <Sparkles size={13} style={{ marginLeft: "auto" }} />
+            )}
+          </button>
+        );
+      })}
+    </nav>
+
+    <div className="nav-bottom">
+      <div className="support-card">
+        <div className="support-icon">
+          <CircleHelp size={19} />
+        </div>
+        <h4>Need assistance?</h4>
+        <p>Find answers about using your MedNexa AI platform.</p>
+        <button className="support-link" onClick={() => alert("Support centre will be connected in a future development step.")}>
+          Visit help centre <ArrowRight size={13} />
+        </button>
+      </div>
+
+      <div className="sidebar-footer">
+        <div className="avatar">M</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="profile-name">My Health Space</div>
+          <div className="profile-role">Personal account</div>
+        </div>
+        <ChevronDown size={15} color="var(--text-muted)" />
+      </div>
+    </div>
+  </aside>
+
+  <section className="main-content">
+    <header className="topbar">
+      <div className="topbar-left">
+        <button
+          className="mobile-menu-button"
+          onClick={() => setMobileMenuOpen(true)}
+          aria-label="Open navigation"
+        >
+          <Menu size={19} />
+        </button>
+
+        <div className="breadcrumb">
+          Workspace <ChevronRight size={12} style={{ display: "inline" }} />{" "}
+          <strong>{activeNav}</strong>
+        </div>
+      </div>
+
+      <div className="topbar-right">
+        <label className="search-box">
+          <Search size={15} />
+          <input
+            placeholder="Search health information..."
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+          />
+        </label>
+
+        <div style={{ position: "relative" }}>
+          <button
+            className="icon-button"
+            onClick={() => setNotificationsOpen(!notificationsOpen)}
+            aria-label="Notifications"
+          >
+            <Bell size={17} />
+            <span className="notification-dot" />
+          </button>
+
+          {notificationsOpen && (
+            <div className="notification-panel">
+              <h4>Notifications</h4>
+              <p>You are all set. Your health reminders and important updates will appear here when notifications are enabled.</p>
+            </div>
+          )}
+        </div>
+
+        <div className="avatar">M</div>
+      </div>
+    </header>
+
+    <div className="welcome-row">
+      <div>
+        <span className="eyebrow">YOUR INTELLIGENT HEALTH SPACE</span>
+        <h1>Welcome to MedNexa AI</h1>
+        <p>Your health journey, organized in one intelligent space.</p>
+      </div>
+
+      <div className="date-pill">
+        <CalendarDays size={15} />
+        {new Date().toLocaleDateString("en-NG", {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })}
+      </div>
+    </div>
+
+    {!welcomeDismissed && (
+      <section className="hero-card">
+        <div className="hero-content">
+          <div className="hero-tag">
+            <Sparkles size={14} /> INTELLIGENT HEALTHCARE
+          </div>
+
+          <h2>
+            Better understanding.
+            <br />
+            More informed health decisions.
+          </h2>
+
+          <p>
+            Explore health information, organize your records and get
+            guided health education with MedNexa AI.
+          </p>
+
+          <div className="hero-actions">
+            <button
+              className="btn btn-primary"
+              onClick={() => openSection("AI Health Assistant")}
+            >
+              <MessageCircle size={15} />
+              Explore AI Assistant
+            </button>
+
+            <button
+              className="btn btn-secondary"
+              onClick={() => openSection("Medical Library")}
+            >
+              <BookOpen size={15} />
+              Medical Library
+            </button>
+          </div>
+        </div>
+
+        <button
+          className="welcome-dismiss"
+          onClick={() => setWelcomeDismissed(true)}
+          aria-label="Dismiss welcome panel"
+          style={{ position: "absolute", top: 14, right: 14, zIndex: 3 }}
+        >
+          <X size={16} />
+        </button>
+
+        <div className="hero-visual" aria-hidden="true">
+          <div className="orb-ring" />
+          <div className="orb">
+            <HeartPulse size={67} strokeWidth={1.25} />
+          </div>
+        </div>
+      </section>
+    )}
+
+    <div className="section-heading">
+      <div>
+        <h3>Health Overview</h3>
+        <p>Your recorded health measurements will appear here.</p>
+      </div>
+      <button
+        className="text-link"
+        onClick={() => openSection("My Health Records")}
+      >
+        View records <ArrowRight size={14} />
+      </button>
+    </div>
+
+    <section className="metrics-grid">
+      {quickMetrics.map((metric) => {
+        const Icon = metric.icon;
+
+        return (
+          <div className="metric-card" key={metric.label}>
+            <div className="metric-top">
+              <div className={`metric-icon ${metric.color}`}>
+                <Icon size={19} />
+              </div>
+              <span className="badge">NOT RECORDED</span>
+            </div>
+
+            <div className="metric-label">{metric.label}</div>
+
+            <div className="metric-value">
+              {metric.value}
+              <span className="metric-unit">{metric.unit}</span>
+            </div>
+
+            <div className="metric-status">{metric.status}</div>
+          </div>
+        );
+      })}
+    </section>
+
+    <div className="section-heading">
+      <div>
+        <h3>Explore Health Services</h3>
+        <p>Tools designed to support your health journey.</p>
+      </div>
+      <button
+        className="text-link"
+        onClick={() => openSection("Health Assessment")}
+      >
+        Explore services <ArrowRight size={14} />
+      </button>
+    </div>
+
+    <section className="tools-grid">
+      {healthTools.map((tool) => {
+        const Icon = tool.icon;
+
+        return (
+          <button
+            className="tool-card"
+            key={tool.title}
+            onClick={() => openSection(tool.title)}
+          >
+            <div className="tool-card-top">
+              <div className={`tool-icon ${tool.color}`}>
+                <Icon size={21} />
+              </div>
+              <span className="tool-label">{tool.label}</span>
+            </div>
+
+            <h4>{tool.title}</h4>
+            <p>{tool.description}</p>
+
+            <div className="tool-arrow">
+              <ArrowUpRight size={17} />
+            </div>
+          </button>
+        );
+      })}
+    </section>
+
+    <section className="bottom-grid">
+      <div className="assistant-card">
+        <div className="assistant-heading">
+          <div className="assistant-icon">
+            <Brain size={21} />
+          </div>
+          <div>
+            <h3>Ask MedNexa AI</h3>
+            <p>Start with a health education question.</p>
+          </div>
+        </div>
+
+        <div className="assistant-input">
+          <input
+            value={assistantQuestion}
+            onChange={(event) =>
+              setAssistantQuestion(event.target.value)
+            }
+            onKeyDown={(event) => {
+              if (event.key === "Enter") submitQuestion();
+            }}
+            placeholder="Ask about a health topic..."
+          />
+
+          <button
+            className="send-button"
+            onClick={submitQuestion}
+            aria-label="Send question"
+          >
+            <ArrowRight size={17} />
+          </button>
+        </div>
+
+        <div className="suggestions">
+          {[
+            "Blood pressure basics",
+            "Skin health",
+            "Healthy pregnancy",
+          ].map((suggestion) => (
+            <button
+              key={suggestion}
+              className="suggestion"
+              onClick={() => setAssistantQuestion(suggestion)}
+            >
+              {suggestion}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="safety-card">
+        <div className="safety-icon">
+          <ShieldCheck size={21} />
+        </div>
+        <h3>Your health deserves responsible care.</h3>
+        <p>
+          MedNexa AI provides health education and information support.
+          It does not replace a qualified healthcare professional,
+          medical examination or emergency services.
+        </p>
+      </div>
+    </section>
+
+    <footer className="footer">
+      <p>
+        © {new Date().getFullYear()} <strong>MedNexa AI</strong>.
+        All rights reserved.
+      </p>
+      <p>Created by Ayanfe Innovation Labs Limited.</p>
+    </footer>
+  </section>
+</main>
+); }
