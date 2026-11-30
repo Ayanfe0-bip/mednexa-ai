@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "MedNexa AI — Intelligent Healthcare",
+  "short_name": "MedNexa AI",
+  "description": "An intelligent healthcare platform for health education, medical knowledge, health records and wellness support.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#07191f",
+  "theme_color": "#07191f",
+  "categories": [
+    "health",
+    "medical",
+    "lifestyle"
+  ],
+  "lang": "en",
+  "prefer_related_applications": false
+}
