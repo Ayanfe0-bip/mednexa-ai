@@ -838,5 +838,405 @@ export default function MedicalLibraryPage() {
 
               const count =
                 category.id === "all"
-                  ? articles.length
+                                    ? articles.length
+                  : articles.filter(
+                      (item) => item.category === category.id
+                    ).length;
+
+              return (
+                <button
+                  key={category.id}
+                  className={`category ${
+                    activeCategory === category.id ? "active" : ""
+                  }`}
+                  onClick={() => {
+                    setActiveCategory(category.id);
+                    setSelected(null);
+                  }}
+                >
+                  <Icon size={16} />
+                  {category.label}
+                  <span className="category-count">{count}</span>
+                </button>
+              );
+            })}
+          </aside>
+
+          <section>
+            {selected ? (
+              <article className="detail">
+                <button
+                  className="detail-back"
+                  onClick={closeArticle}
+                >
+                  <ArrowLeft size={15} />
+                  Back to medical library
+                </button>
+
+                <div className="article-category">
+                  <BookOpen size={13} />
+                  {readable(selected.category)}
+                </div>
+
+                <h2>{selected.title}</h2>
+
+                <p className="detail-summary">
+                  {selected.summary ||
+                    selected.description ||
+                    "No summary has been provided for this topic."}
+                </p>
+
+                <div className="detail-meta">
+                  {selected.body_system && (
+                    <span className="meta-pill">
+                      System: {readable(selected.body_system)}
+                    </span>
+                  )}
+
+                  {selected.severity_level && (
+                    <span
+                      className="meta-pill"
+                      style={{
+                        color: severityColor(selected.severity_level),
+                      }}
+                    >
+                      Severity: {readable(selected.severity_level)}
+                    </span>
+                  )}
+
+                  {selected.urgency_level && (
+                    <span className="meta-pill">
+                      Urgency: {readable(selected.urgency_level)}
+                    </span>
+                  )}
+
+                  {selected.evidence_level && (
+                    <span className="meta-pill">
+                      Evidence: {readable(selected.evidence_level)}
+                    </span>
+                  )}
+                </div>
+
+                {selected.description && (
+                  <div className="detail-section">
+                    <h3>
+                      <Info size={17} />
+                      About this topic
+                    </h3>
+                    <p>{selected.description}</p>
+                  </div>
+                )}
+
+                {selected.causes && selected.causes.length > 0 && (
+                  <div className="detail-section">
+                    <h3>
+                      <Activity size={17} />
+                      Causes
+                    </h3>
+                    <div className="list-items">
+                      {selected.causes.map((item, index) => (
+                        <span className="list-item" key={index}>
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {selected.risk_factors &&
+                  selected.risk_factors.length > 0 && (
+                    <div className="detail-section">
+                      <h3>
+                        <AlertTriangle size={17} />
+                        Risk factors
+                      </h3>
+                      <div className="list-items">
+                        {selected.risk_factors.map((item, index) => (
+                          <span className="list-item" key={index}>
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                {selected.symptoms &&
+                  selected.symptoms.length > 0 && (
+                    <div className="detail-section">
+                      <h3>
+                        <HeartPulse size={17} />
+                        Common symptoms
+                      </h3>
+                      <div className="list-items">
+                        {selected.symptoms.map((item, index) => (
+                          <span className="list-item" key={index}>
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                {selected.warning_signs &&
+                  selected.warning_signs.length > 0 && (
+                    <div className="detail-section">
+                      <h3>
+                        <AlertTriangle size={17} />
+                        Warning signs
+                      </h3>
+                      <div className="list-items">
+                        {selected.warning_signs.map((item, index) => (
+                          <span className="list-item" key={index}>
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                {selected.prevention &&
+                  selected.prevention.length > 0 && (
+                    <div className="detail-section">
+                      <h3>
+                        <ShieldCheck size={17} />
+                        Prevention
+                      </h3>
+                      <div className="list-items">
+                        {selected.prevention.map((item, index) => (
+                          <span className="list-item" key={index}>
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                {selected.treatment_information && (
+                  <div className="detail-section">
+                    <h3>
+                      <Stethoscope size={17} />
+                      Treatment information
+                    </h3>
+                    <p>{selected.treatment_information}</p>
+                  </div>
+                )}
+
+                {selected.medication_information && (
+                  <div className="detail-section">
+                    <h3>
+                      <Pill size={17} />
+                      Medicine information
+                    </h3>
+                    <p>{selected.medication_information}</p>
+                  </div>
+                )}
+
+                {selected.possible_complications &&
+                  selected.possible_complications.length > 0 && (
+                    <div className="detail-section">
+                      <h3>
+                        <AlertTriangle size={17} />
+                        Possible complications
+                      </h3>
+                      <div className="list-items">
+                        {selected.possible_complications.map(
+                          (item, index) => (
+                            <span className="list-item" key={index}>
+                              {item}
+                            </span>
+                          )
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                {selected.category === "herbal_medicine" && (
+                  <>
+                    {selected.traditional_use && (
+                      <div className="detail-section">
+                        <h3>
+                          <Leaf size={17} />
+                          Traditional use
+                        </h3>
+                        <p>{selected.traditional_use}</p>
+                      </div>
+                    )}
+
+                    {selected.dosage_uncertainty && (
+                      <div className="detail-section">
+                        <h3>
+                          <Info size={17} />
+                          Dosage uncertainty
+                        </h3>
+                        <p>{selected.dosage_uncertainty}</p>
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {selected.safety_information && (
+                  <div className="detail-section">
+                    <h3>
+                      <ShieldCheck size={17} />
+                      Safety information
+                    </h3>
+                    <p>{selected.safety_information}</p>
+                  </div>
+                )}
+
+                {selected.drug_interactions && (
+                  <div className="detail-section">
+                    <h3>
+                      <Pill size={17} />
+                      Possible interactions
+                    </h3>
+                    <p>{selected.drug_interactions}</p>
+                  </div>
+                )}
+
+                {selected.references &&
+                  Array.isArray(selected.references) &&
+                  selected.references.length > 0 && (
+                    <div className="detail-section">
+                      <h3>
+                        <BookOpen size={17} />
+                        References
+                      </h3>
+
+                      {selected.references.map(
+                        (reference: any, index: number) => (
+                          <p key={index}>
+                            {typeof reference === "string"
+                              ? reference
+                              : reference.title ||
+                                reference.url ||
+                                JSON.stringify(reference)}
+                          </p>
+                        )
+                      )}
+                    </div>
+                  )}
+
+                <div className="safety-note">
+                  <AlertTriangle size={19} />
+                  <div>
+                    This information is provided for health education.
+                    It does not establish a diagnosis or replace
+                    professional medical advice. Seek urgent medical
+                    care for severe or emergency symptoms.
+                  </div>
+                </div>
+              </article>
+            ) : (
+              <>
+                <div className="section-heading">
+                  <div>
+                    <h2>
+                      {activeCategory === "all"
+                        ? "Explore medical knowledge"
+                        : readable(activeCategory)}
+                    </h2>
+
+                    <p>
+                      Browse approved and published health information.
+                    </p>
+                  </div>
+
+                  <span className="result-count">
+                    {filteredArticles.length} results
+                  </span>
+                </div>
+
+                {loading ? (
+                  <div className="loading">
+                    <LoaderCircle size={27} />
+                    <p>Loading medical knowledge...</p>
+                  </div>
+                ) : error ? (
+                  <div className="error-box">
+                    <AlertTriangle size={25} />
+                    <p>{error}</p>
+                    <p>
+                      Check your Supabase connection and table
+                      permissions.
+                    </p>
+                  </div>
+                ) : filteredArticles.length === 0 ? (
+                  <div className="empty">
+                    <BookOpen size={32} />
+                    <h3>No published articles found</h3>
+                    <p>
+                      There are currently no approved articles matching
+                      this category or search.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="article-grid">
+                    {filteredArticles.map((article) => (
+                      <button
+                        className="article-card"
+                        key={article.id}
+                        onClick={() => openArticle(article)}
+                      >
+                        <div className="article-top">
+                          <span className="article-category">
+                            <BookOpen size={12} />
+                            {readable(article.category)}
+                          </span>
+
+                          <ChevronRight
+                            size={17}
+                            color="var(--text-muted)"
+                          />
+                        </div>
+
+                        <h3>{article.title}</h3>
+
+                        <p>
+                          {article.summary ||
+                            article.description ||
+                            "Explore this medical topic and learn more."}
+                        </p>
+
+                        <div className="article-footer">
+                          <span>
+                            <Activity size={12} />
+                            {article.body_system
+                              ? readable(article.body_system)
+                              : "General health"}
+                          </span>
+
+                          <span>
+                            Read topic
+                            <ChevronRight size={12} />
+                          </span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        </div>
+
+        <div className="bottom-note">
+          <ShieldCheck size={17} />
+          <div>
+            MedNexa AI displays only records marked as approved and
+            published in its medical knowledge database. Medical
+            information should be reviewed by qualified healthcare
+            professionals and supported by reliable clinical sources.
+          </div>
+        </div>
+
+        <footer className="footer">
+          MedNexa AI · Intelligent Healthcare. Better Living.
+          <br />
+          Created by Ayanfe Innovation Labs Limited.
+        </footer>
+      </div>
+    </main>
+  );
+                    }
             
