@@ -163,7 +163,7 @@ const submitQuestion = () => {
   if (!question) return;
 
   setAssistantQuestion("");
-  router.push("/assistant");
+  router.push(`/assistant?q=${encodeURIComponent(question)}`);
 };
 );
 return (
