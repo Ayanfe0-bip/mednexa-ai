@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
 Activity,
 ArrowDownRight,
@@ -131,6 +132,7 @@ status: "No reading recorded",
 ];
 
 export default function Home() {
+  const router = useRouter();
 const [activeNav, setActiveNav] = useState("Overview");
 const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -139,29 +141,31 @@ const [assistantQuestion, setAssistantQuestion] = useState("");
 const [welcomeDismissed, setWelcomeDismissed] = useState(false);
 
 const openSection = (label: string) => {
-setActiveNav(label);
-setMobileMenuOpen(false);
+  setMobileMenuOpen(false);
 
-if (label !== "Overview") {
-  setAssistantQuestion(
-    `I want to explore ${label}. Please guide me.`
-  );
-}
+  if (label === "AI Health Assistant") {
+    router.push("/assistant");
+    return;
+  }
 
+  setActiveNav(label);
+
+  if (label !== "Overview") {
+    setAssistantQuestion(
+      `I want to explore ${label}. Please guide me.`
+    );
+  }
 };
 
 const submitQuestion = () => {
-const question = assistantQuestion.trim();
+  const question = assistantQuestion.trim();
 
-if (!question) return;
+  if (!question) return;
 
-setAssistantQuestion("");
-alert(
-  "Your question has been prepared. The AI Health Assistant will be connected to a medical AI provider in a later development step."
-);
-
+  setAssistantQuestion("");
+  router.push("/assistant");
 };
-
+);
 return (
 <main className="dashboard-shell">
 <style jsx>{`
