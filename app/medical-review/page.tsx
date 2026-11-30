@@ -972,4 +972,349 @@ font-family: Arial, sans-serif;
               <span className="stat-icon">
                 <MessageSquare size={17} />
               </span>
-       
+                  </div>
+            <strong>{countStatus("under_review")}</strong>
+            <small>Requires further work</small>
+          </div>
+        </section>
+
+        <section className="content-grid">
+          <div className="panel">
+            <div className="panel-header">
+              <h2>Knowledge submissions</h2>
+              <p>
+                Select an article to inspect its medical
+                information and review history.
+              </p>
+
+              <div className="search-box">
+                <Search size={17} />
+                <input
+                  value={search}
+                  onChange={(event) =>
+                    setSearch(event.target.value)
+                  }
+                  placeholder="Search medical articles..."
+                />
+              </div>
+            </div>
+
+            <div className="filters">
+              {[
+                ["all", "All"],
+                ["draft", "Pending"],
+                ["under_review", "Changes"],
+                ["approved", "Approved"],
+                ["rejected", "Rejected"],
+              ].map(([value, label]) => (
+                <button
+                  key={value}
+                  className={`filter ${
+                    filter === value ? "active" : ""
+                  }`}
+                  onClick={() => setFilter(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {loading ? (
+              <div className="loading">
+                <LoaderCircle size={19} />
+                Loading submissions...
+              </div>
+            ) : filteredArticles.length === 0 ? (
+              <div className="empty">
+                <div className="empty-icon">
+                  <BookOpen size={28} />
+                </div>
+                <h3>No articles found</h3>
+                <p>
+                  There are no submissions matching
+                  your current search or filter.
+                </p>
+              </div>
+            ) : (
+              <div className="article-list">
+                {filteredArticles.map((article) => (
+                  <button
+                    key={article.id}
+                    className={`article-item ${
+                      selected?.id === article.id
+                        ? "selected"
+                        : ""
+                    }`}
+                    onClick={() => openArticle(article)}
+                  >
+                    <strong>{article.title}</strong>
+
+                    <div className="article-meta">
+                      <span>
+                        {readable(article.body_system)}
+                      </span>
+
+                      <span
+                        className={`badge ${
+                          article.review_status === "approved"
+                            ? "approved"
+                            : article.review_status === "rejected"
+                              ? "rejected"
+                              : ""
+                        }`}
+                      >
+                        {statusLabels[article.review_status] ||
+                          readable(article.review_status)}
+                      </span>
+                    </div>
+
+                    <div className="article-meta">
+                      <span>
+                        {readable(article.category)}
+                      </span>
+                      <span>
+                        {formatDate(article.updated_at)}
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="panel">
+            {selected ? (
+              <div className="detail">
+                <span className="eyebrow">
+                  ARTICLE INSPECTION
+                </span>
+
+                <h2 className="detail-title">
+                  {selected.title}
+                </h2>
+
+                <div className="article-meta">
+                  <span>
+                    {readable(selected.category)} ·{" "}
+                    {readable(selected.body_system)}
+                  </span>
+                  <span className="badge">
+                    {statusLabels[selected.review_status] ||
+                      readable(selected.review_status)}
+                  </span>
+                </div>
+
+                <div className="detail-section">
+                  <h3>
+                    <Eye size={16} />
+                    Medical summary
+                  </h3>
+                  <p>
+                    {selected.summary ||
+                      "No summary supplied."}
+                  </p>
+                </div>
+
+                <div className="detail-section">
+                  <h3>
+                    <FileText size={16} />
+                    Description
+                  </h3>
+                  <p>
+                    {selected.description ||
+                      "No description supplied."}
+                  </p>
+                </div>
+
+                <div className="detail-section">
+                  <h3>
+                    <Activity size={16} />
+                    Symptoms
+                  </h3>
+                  {selected.symptoms?.length ? (
+                    <ul>
+                      {selected.symptoms.map((item, index) => (
+                        <li key={index}>{item}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p>No symptoms supplied.</p>
+                  )}
+                </div>
+
+                <div className="detail-section">
+                  <h3>
+                    <AlertTriangle size={16} />
+                    Warning signs
+                  </h3>
+                  {selected.warning_signs?.length ? (
+                    <ul>
+                      {selected.warning_signs.map(
+                        (item, index) => (
+                          <li key={index}>{item}</li>
+                        )
+                      )}
+                    </ul>
+                  ) : (
+                    <p>No warning signs supplied.</p>
+                  )}
+                </div>
+
+                <div className="detail-section">
+                  <h3>
+                    <ShieldCheck size={16} />
+                    Treatment information
+                  </h3>
+                  <p>
+                    {selected.treatment_information ||
+                      "No treatment information supplied."}
+                  </p>
+                </div>
+
+                <div className="detail-section">
+                  <h3>
+                    <FileCheck2 size={16} />
+                    Medication information
+                  </h3>
+                  <p>
+                    {selected.medication_information ||
+                      "No medication information supplied."}
+                  </p>
+                </div>
+
+                <div className="detail-section">
+                  <h3>
+                    <BookOpen size={16} />
+                    References
+                  </h3>
+                  <pre
+                    style={{
+                      whiteSpace: "pre-wrap",
+                      overflowWrap: "anywhere",
+                      color: "#a7bec1",
+                      fontSize: 11,
+                    }}
+                  >
+                    {JSON.stringify(
+                      selected.references || [],
+                      null,
+                      2
+                    )}
+                  </pre>
+                </div>
+
+                <div className="review-box">
+                  <h3>
+                    <ShieldCheck size={18} />
+                    Submit review decision
+                  </h3>
+
+                  <p>
+                    Record your professional assessment.
+                    Approval does not publish the article.
+                    An administrator controls publication.
+                  </p>
+
+                  <textarea
+                    value={notes}
+                    onChange={(event) =>
+                      setNotes(event.target.value)
+                    }
+                    placeholder="Enter review notes, evidence concerns, corrections or clinical feedback..."
+                  />
+
+                  <div className="review-actions">
+                    <button
+                      className="action approve"
+                      disabled={submitting}
+                      onClick={() =>
+                        submitReview("approved")
+                      }
+                    >
+                      {submitting ? (
+                        <LoaderCircle size={15} />
+                      ) : (
+                        <CheckCircle2 size={15} />
+                      )}
+                      Approve article
+                    </button>
+
+                    <button
+                      className="action changes"
+                      disabled={submitting}
+                      onClick={() =>
+                        submitReview("changes_requested")
+                      }
+                    >
+                      <Send size={15} />
+                      Request changes
+                    </button>
+
+                    <button
+                      className="action reject"
+                      disabled={submitting}
+                      onClick={() =>
+                        submitReview("rejected")
+                      }
+                    >
+                      <XCircle size={15} />
+                      Reject article
+                    </button>
+                  </div>
+                </div>
+
+                <div className="history">
+                  <h3>
+                    <Clock size={16} />
+                    Review history
+                  </h3>
+
+                  {reviews.length === 0 ? (
+                    <p className="subtitle">
+                      No review decisions have been recorded.
+                    </p>
+                  ) : (
+                    reviews.map((review) => (
+                      <div
+                        className="history-item"
+                        key={review.id}
+                      >
+                        <strong>
+                          {readable(review.decision)}
+                        </strong>
+                        <br />
+                        {review.review_notes ||
+                          "No additional notes."}
+                        <br />
+                        {formatDate(review.created_at)}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="empty">
+                <div className="empty-icon">
+                  <FileCheck2 size={29} />
+                </div>
+                <h3>Select an article</h3>
+                <p>
+                  Choose a medical knowledge submission
+                  from the left panel to inspect its
+                  contents and record your review.
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+      </>
+    )}
+  </div>
+
+  <footer className="footer">
+    MedNexa AI · Intelligent Healthcare. Better Living.
+    <br />
+    Created by Ayanfe Innovation Labs Limited.
+  </footer>
+</main>
+); }
