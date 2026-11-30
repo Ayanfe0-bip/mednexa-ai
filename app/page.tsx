@@ -165,7 +165,7 @@ const submitQuestion = () => {
   setAssistantQuestion("");
   router.push(`/assistant?q=${encodeURIComponent(question)}`);
 };
-);
+
 return (
 <main className="dashboard-shell">
 <style jsx>{`
