@@ -3,7 +3,7 @@
 
 do $$
 declare
-  founder_email text := 'REPLACE_WITH_YOUR_REGISTERED_EMAIL';
+  founder_email text := 'Oyebanjioluwasegun128@gmail.com';
   founder_id uuid;
 begin
 
