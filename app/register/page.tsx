@@ -76,7 +76,7 @@ export default function RegisterPage() {
       }
 
       if (data.session) {
-        router.replace("/");
+        router.replace("/dashboard");
         router.refresh();
         return;
       }
