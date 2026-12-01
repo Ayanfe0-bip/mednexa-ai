@@ -116,12 +116,17 @@ export default function OnboardingPage() {
       }
 
       router.replace("/");
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "We couldn't save your profile. Please try again."
-      );
+    } catch (err: unknown) {
+  const message =
+    typeof err === "object" &&
+    err !== null &&
+    "message" in err
+      ? String(err.message)
+      : "Unknown profile-saving error.";
+
+  console.error("MedNexa profile save error:", err);
+  setError(message);
+    }
     } finally {
       setSaving(false);
     }
