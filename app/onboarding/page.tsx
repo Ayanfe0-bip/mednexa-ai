@@ -76,62 +76,66 @@ export default function OnboardingPage() {
   }
 
   async function handleSubmit(
-    event: React.FormEvent<HTMLFormElement>
-  ) {
-    event.preventDefault();
-    setError("");
+  event: React.FormEvent<HTMLFormElement>
+) {
+  event.preventDefault();
+  setError("");
 
-    if (!form.full_name.trim()) {
-      setError("Please enter your full name.");
+  if (!form.full_name.trim()) {
+    setError("Please enter your full name.");
+    return;
+  }
+
+  setSaving(true);
+
+  try {
+    const supabase = createClient();
+
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      router.replace("/login");
       return;
     }
 
-    setSaving(true);
+    const { error: updateError } = await supabase
+      .from("profiles")
+      .upsert({
+        id: user.id,
+        full_name: form.full_name.trim(),
+        phone_number: form.phone_number.trim() || null,
+        date_of_birth: form.date_of_birth || null,
+        gender: form.gender || null,
+        country: form.country.trim() || "Nigeria",
+        onboarding_completed: true,
+        updated_at: new Date().toISOString(),
+      });
 
-    try {
-      const supabase = createClient();
-      const { data: { user }, error: authError } =
-        await supabase.auth.getUser();
-
-      if (authError || !user) {
-        router.replace("/login");
-        return;
-      }
-
-      const { error: updateError } = await supabase
-        .from("profiles")
-        .upsert({
-          id: user.id,
-          full_name: form.full_name.trim(),
-          phone_number: form.phone_number.trim() || null,
-          date_of_birth: form.date_of_birth || null,
-          gender: form.gender || null,
-          country: form.country.trim() || "Nigeria",
-          onboarding_completed: true,
-          updated_at: new Date().toISOString(),
-        });
-
-      if (updateError) {
-        throw updateError;
-      }
-
-      router.replace("/");
-    } catch (err: unknown) {
-  const message =
-    typeof err === "object" &&
-    err !== null &&
-    "message" in err
-      ? String(err.message)
-      : "Unknown profile-saving error.";
-
-  console.error("MedNexa profile save error:", err);
-  setError(message);
+    if (updateError) {
+      throw updateError;
     }
-    } finally {
-      setSaving(false);
-    }
+
+    router.replace("/dashboard");
+    router.refresh();
+
+  } catch (err: unknown) {
+    const message =
+      typeof err === "object" &&
+      err !== null &&
+      "message" in err
+        ? String(err.message)
+        : "Unknown profile-saving error.";
+
+    console.error("MedNexa profile save error:", err);
+    setError(message);
+
+  } finally {
+    setSaving(false);
   }
-
+  }
   if (loading) {
     return (
       <main className="onboarding-loading">
