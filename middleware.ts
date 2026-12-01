@@ -2,9 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({
-    request,
-  });
+  let response = NextResponse.next({ request });
+
+  const pathname = request.nextUrl.pathname;
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey =
@@ -22,7 +22,8 @@ export async function middleware(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-                setAll(
+
+        setAll(
           cookiesToSet: {
             name: string;
             value: string;
@@ -33,9 +34,7 @@ export async function middleware(request: NextRequest) {
             request.cookies.set(name, value);
           });
 
-          response = NextResponse.next({
-            request,
-          });
+          response = NextResponse.next({ request });
 
           cookiesToSet.forEach(
             ({ name, value, options }) => {
@@ -47,12 +46,6 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const pathname = request.nextUrl.pathname;
-
   const publicRoutes = [
     "/login",
     "/register",
@@ -61,46 +54,84 @@ export async function middleware(request: NextRequest) {
     "/auth/callback",
   ];
 
+  const protectedRoutes = [
+    "/dashboard",
+    "/assistant",
+    "/onboarding",
+    "/medical-library",
+    "/medical-review",
+    "/health-assessment",
+    "/health-records",
+    "/pregnancy",
+  ];
+
   const isPublicRoute = publicRoutes.some(
     (route) =>
       pathname === route ||
       pathname.startsWith(`${route}/`)
   );
 
-  if (!user && !isPublicRoute) {
+  const isProtectedRoute = protectedRoutes.some(
+    (route) =>
+      pathname === route ||
+      pathname.startsWith(`${route}/`)
+  );
+
+  // Keep the public homepage accessible to everyone.
+  if (pathname === "/") {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    return response;
+  }
+
+  // Public pages do not require authentication.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Protect private workspace pages.
+  if (!user && isProtectedRoute) {
     const loginUrl = request.nextUrl.clone();
+
     loginUrl.pathname = "/login";
     loginUrl.searchParams.set("next", pathname);
 
     return NextResponse.redirect(loginUrl);
   }
 
-  if (user && isPublicRoute) {
-    if (
-      pathname === "/auth/callback" ||
-      pathname.startsWith("/auth/callback/")
-    ) {
-      return response;
-    }
+  // Allow authentication callback to complete.
+  if (
+    pathname === "/auth/callback" ||
+    pathname.startsWith("/auth/callback/")
+  ) {
+    return response;
+  }
 
+  // Redirect authenticated users away from sign-in pages.
+  if (user && isPublicRoute) {
     const destination = request.nextUrl.clone();
-    destination.pathname = "/";
+
+    destination.pathname = "/dashboard";
     destination.search = "";
 
     return NextResponse.redirect(destination);
   }
 
-  if (user) {
+  if (user && isProtectedRoute) {
     const { data: profile } = await supabase
       .from("profiles")
       .select("onboarding_completed")
       .eq("id", user.id)
       .maybeSingle();
 
-    const completed = profile?.onboarding_completed === true;
+    const completed =
+      profile?.onboarding_completed === true;
 
     if (!completed && pathname !== "/onboarding") {
       const onboardingUrl = request.nextUrl.clone();
+
       onboardingUrl.pathname = "/onboarding";
       onboardingUrl.search = "";
 
@@ -109,7 +140,8 @@ export async function middleware(request: NextRequest) {
 
     if (completed && pathname === "/onboarding") {
       const dashboardUrl = request.nextUrl.clone();
-      dashboardUrl.pathname = "/";
+
+      dashboardUrl.pathname = "/dashboard";
       dashboardUrl.search = "";
 
       return NextResponse.redirect(dashboardUrl);
