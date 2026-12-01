@@ -24,8 +24,8 @@ export async function GET(request: Request) {
     }
 
     return NextResponse.redirect(
-      new URL("/", requestUrl.origin)
-    );
+  new URL("/dashboard", requestUrl.origin)
+);
   } catch {
     return NextResponse.redirect(
       new URL("/login?error=authentication_error", requestUrl.origin)
