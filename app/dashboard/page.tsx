@@ -143,20 +143,25 @@ const [welcomeDismissed, setWelcomeDismissed] = useState(false);
 const openSection = (label: string) => {
   setMobileMenuOpen(false);
 
-  if (label === "AI Health Assistant") {
-    router.push("/assistant");
+  const routes: Record<string, string> = {
+    "Overview": "/dashboard",
+    "AI Health Assistant": "/assistant",
+    "Medical Library": "/medical-library",
+  };
+
+  const route = routes[label];
+
+  if (route) {
+    router.push(route);
     return;
   }
 
   setActiveNav(label);
 
-  if (label !== "Overview") {
-    setAssistantQuestion(
-      `I want to explore ${label}. Please guide me.`
-    );
-  }
+  alert(
+    `${label} is currently under development. We will activate this feature in the next implementation stage.`
+  );
 };
-
 const submitQuestion = () => {
   const question = assistantQuestion.trim();
 
