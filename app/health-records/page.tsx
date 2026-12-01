@@ -860,4 +860,343 @@ export default function HealthRecordsPage() {
         {error && (
           <div className="message error">
             <AlertCircle
-   
+                             size={15}
+              style={{
+                verticalAlign: "middle",
+                marginRight: 7,
+              }}
+            />
+            {error}
+          </div>
+        )}
+
+        {success && (
+          <div className="message success">
+            {success}
+          </div>
+        )}
+
+        <div className="filters">
+          <div className="search-box">
+            <Search size={17} />
+
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search medical records..."
+            />
+          </div>
+
+          <div className="filter-select">
+            <FileText size={16} />
+
+            <select
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              <option value="all">All record types</option>
+
+              {recordTypes.map((type) => (
+                <option
+                  key={type.value}
+                  value={type.value}
+                >
+                  {type.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="loading">
+            <LoaderCircle
+              size={27}
+              className="spin"
+              color="var(--primary)"
+            />
+
+            <p style={{ marginTop: 13, fontSize: 11 }}>
+              Loading your health records...
+            </p>
+          </div>
+        ) : filteredRecords.length === 0 ? (
+          <div className="empty">
+            <FileText
+              size={39}
+              className="empty-icon"
+            />
+
+            <h3>
+              {records.length === 0
+                ? "Your records space is ready"
+                : "No matching records"}
+            </h3>
+
+            <p>
+              {records.length === 0
+                ? "You haven't added any medical records yet. Start by adding your first health record."
+                : "Try another search term or select a different record category."}
+            </p>
+
+            {records.length === 0 && (
+              <button
+                className="primary-button"
+                onClick={openNewRecord}
+                style={{ margin: "auto" }}
+              >
+                <Plus size={16} />
+                Add your first record
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="record-list">
+            {filteredRecords.map((record) => (
+              <article
+                key={record.id}
+                className="record-card"
+              >
+                <div className="record-main">
+                  <div className="record-icon">
+                    <FileText size={21} />
+                  </div>
+
+                  <div style={{ minWidth: 0 }}>
+                    <div className="record-title">
+                      {record.title}
+                    </div>
+
+                    <span className="record-type">
+                      {formatType(record.record_type)}
+                    </span>
+
+                    {record.description && (
+                      <div className="record-description">
+                        {record.description}
+                      </div>
+                    )}
+
+                    <div className="record-meta">
+                      {record.record_date && (
+                        <span>
+                          <CalendarDays size={12} />
+                          {new Date(
+                            record.record_date + "T00:00:00"
+                          ).toLocaleDateString()}
+                        </span>
+                      )}
+
+                      {record.facility_name && (
+                        <span>
+                          <Building2 size={12} />
+                          {record.facility_name}
+                        </span>
+                      )}
+
+                      {record.healthcare_provider && (
+                        <span>
+                          <UserRound size={12} />
+                          {record.healthcare_provider}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="actions">
+                  <button
+                    className="icon-button"
+                    onClick={() => openEditRecord(record)}
+                    aria-label="Edit record"
+                  >
+                    <Pencil size={15} />
+                  </button>
+
+                  <button
+                    className="icon-button delete-button"
+                    onClick={() => deleteRecord(record.id)}
+                    aria-label="Delete record"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {modalOpen && (
+        <div className="modal-backdrop">
+          <section className="modal">
+            <div className="modal-heading">
+              <h2>
+                {editingId
+                  ? "Edit health record"
+                  : "Add health record"}
+              </h2>
+
+              <button
+                className="icon-button"
+                onClick={closeModal}
+                aria-label="Close form"
+              >
+                <X size={17} />
+              </button>
+            </div>
+
+            <form
+              className="form"
+              onSubmit={saveRecord}
+            >
+              <label>
+                Record title *
+                <input
+                  value={form.title}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      title: e.target.value,
+                    })
+                  }
+                  placeholder="e.g. Blood test results"
+                  required
+                  maxLength={150}
+                />
+              </label>
+
+              <label>
+                Record category *
+                <select
+                  value={form.record_type}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      record_type: e.target.value as RecordType,
+                    })
+                  }
+                >
+                  {recordTypes.map((type) => (
+                    <option
+                      key={type.value}
+                      value={type.value}
+                    >
+                      {type.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                Record date
+                <input
+                  type="date"
+                  value={form.record_date}
+                  max={new Date().toISOString().split("T")[0]}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      record_date: e.target.value,
+                    })
+                  }
+                />
+              </label>
+
+              <label>
+                Healthcare provider
+                <input
+                  value={form.healthcare_provider}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      healthcare_provider: e.target.value,
+                    })
+                  }
+                  placeholder="Doctor or healthcare professional"
+                  maxLength={150}
+                />
+              </label>
+
+              <label>
+                Hospital or facility
+                <input
+                  value={form.facility_name}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      facility_name: e.target.value,
+                    })
+                  }
+                  placeholder="Hospital, laboratory or clinic"
+                  maxLength={150}
+                />
+              </label>
+
+              <label>
+                Description and details
+                <textarea
+                  value={form.description}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      description: e.target.value,
+                    })
+                  }
+                  placeholder="Enter relevant medical details..."
+                  maxLength={5000}
+                />
+              </label>
+
+              {error && (
+                <div className="message error">
+                  {error}
+                </div>
+              )}
+
+              <div className="form-actions">
+                <button
+                  type="button"
+                  className="cancel-button"
+                  onClick={closeModal}
+                  disabled={saving}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="primary-button"
+                  disabled={saving}
+                >
+                  {saving ? (
+                    <LoaderCircle
+                      size={16}
+                      className="spin"
+                    />
+                  ) : (
+                    <Save size={16} />
+                  )}
+
+                  {saving ? "Saving..." : "Save record"}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+
+      <style jsx>{`
+        .spin {
+          animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+      `}</style>
+    </main>
+  );
+}
